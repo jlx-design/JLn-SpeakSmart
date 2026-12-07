@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { getProfile, requireUser } from "@/lib/dal";
 import { OnboardingForm } from "./onboarding-form";
+import { aiDisclosure } from "@/lib/ai/disclosure";
 
 export const metadata: Metadata = { title: "Set up your coaching" };
 
@@ -21,7 +22,7 @@ export default async function OnboardingPage() {
         <p className="eyebrow">Welcome</p>
         <h1 className="mt-2 text-3xl font-bold text-navy-900">Let&apos;s set up your coaching</h1>
         <p className="mt-2 text-muted">This helps us tailor questions and feedback to you. You can change any of it later in your profile.</p>
-        <OnboardingForm defaultName={profile.full_name ?? user.name} />
+        <OnboardingForm defaultName={profile.full_name ?? user.name} aiLabel={aiDisclosure().label} aiNote={aiDisclosure().note} />
       </main>
     </div>
   );

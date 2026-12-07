@@ -2,6 +2,7 @@ import "server-only";
 import {
   DeleteObjectsCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
@@ -46,9 +47,30 @@ export async function signedUploadUrl(userId: string, bucket: Bucket, key: strin
 }
 
 /** Short-lived URL for viewing a private object. */
-export async function signedDownloadUrl(userId: string, bucket: Bucket, key: string, expiresIn = 300) {
+export async function signedDownloadUrl(userId: string, bucket: Bucket, key: string, expiresIn = 300, downloadName?: string) {
   assertOwned(userId, key);
-  return getSignedUrl(s3(), new GetObjectCommand({ Bucket: BUCKETS[bucket], Key: key }), { expiresIn });
+  return getSignedUrl(
+    s3(),
+    new GetObjectCommand({
+      Bucket: BUCKETS[bucket],
+      Key: key,
+      ...(downloadName ? { ResponseContentDisposition: `attachment; filename="${downloadName.replace(/[^a-zA-Z0-9._ -]/g, "_")}"` } : {}),
+    }),
+    { expiresIn },
+  );
+}
+
+/** Size in bytes of an uploaded object, or null when it does not exist. */
+export async function objectSize(userId: string, bucket: Bucket, key: string): Promise<number | null> {
+  assertOwned(userId, key);
+  try {
+    const res = await s3().send(new HeadObjectCommand({ Bucket: BUCKETS[bucket], Key: key }));
+    return Number(res.ContentLength ?? 0);
+  } catch (err) {
+    const status = (err as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
+    if (status === 404 || (err as Error).name === "NotFound") return null;
+    throw err;
+  }
 }
 
 export async function readObject(userId: string, bucket: Bucket, key: string): Promise<Uint8Array> {

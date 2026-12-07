@@ -7,8 +7,11 @@ import { logUsage, rateLimit, requireOnboarded } from "@/lib/dal";
 import { labelFor, INTERVIEW_TYPES } from "@/lib/options";
 import { readInterview, readPresentation } from "@/lib/session-schema";
 import { firstErrors, type FormState } from "@/lib/validation";
+import { getSettings } from "@/lib/settings";
 
 async function checkQuota(userId: string, planId: string): Promise<string | null> {
+  const { maintenance } = await getSettings();
+  if (maintenance.enabled) return maintenance.message || "New sessions are paused during maintenance. Please try again soon.";
   if (!(await rateLimit(`session:create:${userId}`, 20, 3600))) return "You're creating sessions very quickly. Please wait a little and try again.";
   const rows = await sql`
     select p.monthly_sessions,

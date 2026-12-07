@@ -3,6 +3,7 @@ import { ShieldCheck } from "lucide-react";
 import { requireAdmin } from "@/lib/dal";
 import { sql } from "@/lib/db";
 import { integrations } from "@/lib/config";
+import { PROVIDERS, activeProvider, transcriptionProvider } from "@/lib/ai/client";
 import { PageHeader } from "@/components/app/page-header";
 
 export const metadata: Metadata = { title: "Admin" };
@@ -37,8 +38,10 @@ export default async function AdminPage() {
     ["Database", integrations.database()],
     ["Sign-in", integrations.auth()],
     ["File storage", integrations.storage()],
-    ["OpenAI", integrations.openai()],
+    ["AI service", integrations.ai()],
   ] as const;
+  const provider = activeProvider();
+  const tProvider = transcriptionProvider();
   const max = Math.max(1, ...signups.map((s) => Number(s.n)));
 
   return (
@@ -84,6 +87,11 @@ export default async function AdminPage() {
                 </li>
               ))}
             </ul>
+            <p className="mt-3 text-xs text-muted">
+              {provider
+                ? `AI: ${PROVIDERS[provider].label}${tProvider && tProvider !== provider ? `, transcription: ${PROVIDERS[tProvider].label}` : ""}.`
+                : "Add GEMINI_API_KEY, GROQ_API_KEY or OPENAI_API_KEY in the hosting settings to turn on AI."}
+            </p>
           </section>
         </div>
       </div>

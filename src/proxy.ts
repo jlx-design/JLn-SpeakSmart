@@ -13,5 +13,10 @@ export const config = {
     "/profile/:path*",
     "/settings/:path*",
     "/admin/:path*",
+    "/reports/:path*",
+    "/history/:path*",
+    "/progress/:path*",
+    "/plan/:path*",
+    "/coach/:path*",
   ],
 };

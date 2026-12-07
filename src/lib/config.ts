@@ -11,5 +11,5 @@ export const integrations = {
   auth: () => Boolean(process.env.NEON_AUTH_BASE_URL && process.env.NEON_AUTH_COOKIE_SECRET),
   storage: () =>
     Boolean(process.env.STORAGE_ENDPOINT && process.env.STORAGE_ACCESS_KEY_ID && process.env.STORAGE_SECRET_ACCESS_KEY),
-  openai: () => Boolean(process.env.OPENAI_API_KEY),
+  ai: () => Boolean(process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY),
 };

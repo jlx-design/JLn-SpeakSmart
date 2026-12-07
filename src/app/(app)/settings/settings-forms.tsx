@@ -22,7 +22,7 @@ function Toggle({ name, title, body, defaultChecked }: { name: string; title: st
   );
 }
 
-export function PrivacyForm({ recording, ai, training, retention }: { recording: boolean; ai: boolean; training: boolean; retention: number }) {
+export function PrivacyForm({ recording, ai, training, retention, aiLabel, aiNote }: { recording: boolean; ai: boolean; training: boolean; retention: number; aiLabel: string; aiNote: string }) {
   const [state, action] = useActionState(updatePrivacy, null);
   return (
     <ActionForm action={action} className="card p-6 sm:p-8">
@@ -31,8 +31,8 @@ export function PrivacyForm({ recording, ai, training, retention }: { recording:
       {state?.error && <div className="mt-4"><Alert>{state.error}</Alert></div>}
       <div className="mt-2 divide-y divide-line">
         <Toggle name="recording_consent" title="Recording" body="Allow camera and microphone use when you start a recording, and private storage of recordings." defaultChecked={recording} />
-        <Toggle name="ai_consent" title="AI processing" body="Allow your recordings, transcripts and materials to be processed by AI to generate feedback." defaultChecked={ai} />
-        <Toggle name="training_consent" title="Model improvement" body="Allow your data to be used to improve AI models. Off by default and never assumed." defaultChecked={training} />
+        <Toggle name="ai_consent" title="AI processing" body={`Allow your recordings, transcripts and materials to be processed by AI (${aiLabel}) to generate feedback.${aiNote ? ` ${aiNote}` : ""}`} defaultChecked={ai} />
+        <Toggle name="training_consent" title="Model improvement" body="Allow JLn SpeakSmart to use your data to improve its coaching. Off by default and never assumed." defaultChecked={training} />
       </div>
       <SelectField
         className="mt-4 max-w-xs"

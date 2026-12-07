@@ -9,6 +9,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // The PDF report embeds the logo, so the file must ship with that function.
+  outputFileTracingIncludes: { "/api/reports/[id]/pdf": ["./public/brand/logo-96.png"] },
+  // Text extraction libraries are loaded from node_modules at runtime.
+  serverExternalPackages: ["unpdf", "mammoth"],
   turbopack: {
     rules: {
       "*.css": {

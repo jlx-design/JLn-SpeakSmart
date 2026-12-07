@@ -22,7 +22,7 @@ function Consent({ name, title, body, error, required }: { name: string; title: 
   );
 }
 
-export function OnboardingForm({ defaultName }: { defaultName: string }) {
+export function OnboardingForm({ defaultName, aiLabel, aiNote }: { defaultName: string; aiLabel: string; aiNote: string }) {
   const [state, action] = useActionState(completeOnboarding, null);
   const fe = state?.fieldErrors ?? {};
   return (
@@ -80,13 +80,13 @@ export function OnboardingForm({ defaultName }: { defaultName: string }) {
           name="ai_consent"
           required
           title="AI processing"
-          body="I agree that my recordings, transcripts and uploaded materials are processed by AI (OpenAI, via our servers) to generate transcripts, questions and feedback."
+          body={`I agree that my recordings, transcripts and uploaded materials are processed by AI (${aiLabel}, via our servers) to generate transcripts, questions and feedback.${aiNote ? ` ${aiNote}` : ""}`}
           error={fe.ai_consent}
         />
         <Consent
           name="training_consent"
           title="Model improvement"
-          body="I allow my materials and recordings to be used to improve AI models. Leaving this unticked means they will never be used for training."
+          body="I allow JLn SpeakSmart to use my materials and recordings to improve its coaching. Leaving this unticked means we never use them for that. (This does not change the AI provider terms above.)"
         />
       </section>
       <SubmitButton pendingText="Saving…" className="btn-primary w-full py-3 text-base sm:w-auto sm:px-8">Continue to my dashboard</SubmitButton>

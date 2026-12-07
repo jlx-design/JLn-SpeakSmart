@@ -4,12 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import clsx from "clsx";
-import { LayoutDashboard, Mic, Settings, UserRound, Shield, Menu, X, LogOut } from "lucide-react";
+import { LayoutDashboard, Mic, Settings, UserRound, Shield, Menu, X, LogOut, History, TrendingUp, ListChecks, MessageCircle } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/practice", label: "Start practice", icon: Mic },
+  { href: "/history", label: "History", icon: History },
+  { href: "/progress", label: "Progress", icon: TrendingUp },
+  { href: "/plan", label: "Practice plan", icon: ListChecks },
+  { href: "/coach", label: "AI coach", icon: MessageCircle },
   { href: "/profile", label: "Profile", icon: UserRound },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
