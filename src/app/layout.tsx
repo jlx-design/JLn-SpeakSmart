@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME} | ${TAGLINE}`, template: `%s | ${SITE_NAME}` },
   description:
     "Your personal AI coach for interviews and presentations. Practise on video, receive specific feedback and improve every time you speak.",
+  applicationName: "JLn SpeakSmart",
+  appleWebApp: { capable: true, title: "JLn SpeakSmart", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = { themeColor: "#061545" };
