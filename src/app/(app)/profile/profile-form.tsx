@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { updateProfile } from "./actions";
-import { Alert, Field, SelectField, SubmitButton, TextAreaField } from "@/components/ui/form";
+import { ActionForm, Alert, Field, SelectField, SubmitButton, TextAreaField } from "@/components/ui/form";
 import { EXPERIENCE_LEVELS, INTENDED_USES, LANGUAGES } from "@/lib/options";
 import type { Profile } from "@/lib/dal";
 
@@ -10,7 +10,7 @@ export function ProfileForm({ profile, email }: { profile: Profile; email: strin
   const [state, action] = useActionState(updateProfile, null);
   const fe = state?.fieldErrors ?? {};
   return (
-    <form action={action} className="card max-w-3xl space-y-5 p-6 sm:p-8" noValidate>
+    <ActionForm action={action} className="card max-w-3xl space-y-5 p-6 sm:p-8" noValidate>
       {state?.message && <Alert tone="success">{state.message}</Alert>}
       {state?.error && <Alert>{state.error}</Alert>}
       <div className="grid gap-5 sm:grid-cols-2">
@@ -27,6 +27,6 @@ export function ProfileForm({ profile, email }: { profile: Profile; email: strin
       <div className="flex justify-end border-t border-line pt-5">
         <SubmitButton className="btn-primary" pendingText="Saving…">Save profile</SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

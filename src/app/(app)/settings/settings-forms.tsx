@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { changePassword, deleteAccount, updatePrivacy } from "./actions";
-import { Alert, Field, SelectField, SubmitButton } from "@/components/ui/form";
+import { ActionForm, Alert, Field, SelectField, SubmitButton } from "@/components/ui/form";
 
 const RETENTION = [["30", "30 days"], ["90", "90 days"], ["180", "6 months"], ["365", "1 year"], ["730", "2 years"]] as const;
 
@@ -25,7 +25,7 @@ function Toggle({ name, title, body, defaultChecked }: { name: string; title: st
 export function PrivacyForm({ recording, ai, training, retention }: { recording: boolean; ai: boolean; training: boolean; retention: number }) {
   const [state, action] = useActionState(updatePrivacy, null);
   return (
-    <form action={action} className="card p-6 sm:p-8">
+    <ActionForm action={action} className="card p-6 sm:p-8">
       <h2 className="text-lg font-semibold text-navy-900">Privacy and consent</h2>
       {state?.message && <div className="mt-4"><Alert tone="success">{state.message}</Alert></div>}
       {state?.error && <div className="mt-4"><Alert>{state.error}</Alert></div>}
@@ -45,7 +45,7 @@ export function PrivacyForm({ recording, ai, training, retention }: { recording:
       <div className="mt-6 flex justify-end">
         <SubmitButton className="btn-primary" pendingText="Saving…">Save privacy settings</SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -53,7 +53,7 @@ export function PasswordForm() {
   const [state, action] = useActionState(changePassword, null);
   const fe = state?.fieldErrors ?? {};
   return (
-    <form action={action} className="card space-y-4 p-6 sm:p-8" noValidate>
+    <ActionForm action={action} className="card space-y-4 p-6 sm:p-8" noValidate>
       <h2 className="text-lg font-semibold text-navy-900">Change password</h2>
       {state?.message && <Alert tone="success">{state.message}</Alert>}
       {state?.error && <Alert>{state.error}</Alert>}
@@ -65,14 +65,14 @@ export function PasswordForm() {
       <div className="flex justify-end">
         <SubmitButton className="btn-secondary" pendingText="Updating…">Change password</SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
 export function DeleteAccountForm() {
   const [state, action] = useActionState(deleteAccount, null);
   return (
-    <form action={action} className="card space-y-4 border-red-200 p-6 sm:p-8">
+    <ActionForm action={action} className="card space-y-4 border-red-200 p-6 sm:p-8">
       <h2 className="text-lg font-semibold text-red-700">Delete account</h2>
       <p className="text-sm text-muted">
         This permanently deletes your account, profile, sessions, uploaded documents, recordings, transcripts and reports. It can&apos;t be undone.
@@ -85,6 +85,6 @@ export function DeleteAccountForm() {
       <div className="flex justify-end">
         <SubmitButton className="btn-danger" pendingText="Deleting…">Delete my account</SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }

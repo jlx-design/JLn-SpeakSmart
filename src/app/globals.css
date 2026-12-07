@@ -40,8 +40,13 @@
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
   html {
     color-scheme: light;
+    -webkit-text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
   }
   body {
@@ -81,7 +86,7 @@
   @apply rounded-[var(--radius-card)] border border-line bg-white shadow-[var(--shadow-card)];
 }
 @utility input {
-  @apply block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-100;
+  @apply block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-muted/70 transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-100;
 }
 @utility label {
   @apply mb-1.5 block text-sm font-medium text-ink;

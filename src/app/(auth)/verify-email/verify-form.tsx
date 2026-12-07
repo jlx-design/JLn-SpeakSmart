@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { MailCheck } from "lucide-react";
 import { resendVerificationAction, verifyEmailAction } from "../actions";
-import { Alert, Field, SubmitButton } from "@/components/ui/form";
+import { ActionForm, Alert, Field, SubmitButton } from "@/components/ui/form";
 
 export function VerifyForm({ email }: { email: string }) {
   const [state, action] = useActionState(verifyEmailAction, null);
@@ -26,7 +26,7 @@ export function VerifyForm({ email }: { email: string }) {
       <p className="mt-2 text-muted">
         We sent a 6-digit code to <span className="font-semibold text-ink">{email}</span>. Enter it below to verify your account. The code expires in 15 minutes.
       </p>
-      <form action={action} className="mt-8 space-y-4" noValidate>
+      <ActionForm action={action} className="mt-8 space-y-4" noValidate>
         {state?.error && <Alert>{state.error}</Alert>}
         {resend?.message && <Alert tone="success">{resend.message}</Alert>}
         {resend?.error && <Alert>{resend.error}</Alert>}
@@ -43,11 +43,11 @@ export function VerifyForm({ email }: { email: string }) {
           error={state?.fieldErrors?.otp}
         />
         <SubmitButton pendingText="Verifying…">Verify email</SubmitButton>
-      </form>
-      <form action={resendAction} className="mt-4 text-center">
+      </ActionForm>
+      <ActionForm action={resendAction} className="mt-4 text-center">
         <input type="hidden" name="email" value={email} />
         <SubmitButton className="btn-ghost" pendingText="Sending…">Didn&apos;t get it? Send a new code</SubmitButton>
-      </form>
+      </ActionForm>
     </>
   );
 }

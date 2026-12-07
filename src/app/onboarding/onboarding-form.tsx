@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { completeOnboarding } from "./actions";
-import { Alert, Field, SelectField, SubmitButton, TextAreaField } from "@/components/ui/form";
+import { ActionForm, Alert, Field, SelectField, SubmitButton, TextAreaField } from "@/components/ui/form";
 import { EXPERIENCE_LEVELS, INTENDED_USES, LANGUAGES } from "@/lib/options";
 
 function Consent({ name, title, body, error, required }: { name: string; title: string; body: string; error?: string; required?: boolean }) {
@@ -26,7 +26,7 @@ export function OnboardingForm({ defaultName }: { defaultName: string }) {
   const [state, action] = useActionState(completeOnboarding, null);
   const fe = state?.fieldErrors ?? {};
   return (
-    <form action={action} className="mt-8 space-y-8" noValidate>
+    <ActionForm action={action} className="mt-8 space-y-8" noValidate>
       {state?.error && <Alert>{state.error}</Alert>}
       {Object.keys(fe).length > 0 && <Alert>Please check the highlighted fields.</Alert>}
       <section className="card space-y-5 p-6">
@@ -90,6 +90,6 @@ export function OnboardingForm({ defaultName }: { defaultName: string }) {
         />
       </section>
       <SubmitButton pendingText="Saving…" className="btn-primary w-full py-3 text-base sm:w-auto sm:px-8">Continue to my dashboard</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

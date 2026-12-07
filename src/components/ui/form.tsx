@@ -1,8 +1,49 @@
 "use client";
 
+import { createContext, use, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 import { Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import clsx from "clsx";
+
+const PendingContext = createContext<boolean | null>(null);
+
+/**
+ * A form that submits to a server action without React's automatic reset,
+ * so what the person typed stays in place when the server returns an error.
+ */
+export function ActionForm({
+  action,
+  children,
+  ...props
+}: Omit<React.FormHTMLAttributes<HTMLFormElement>, "action" | "onSubmit"> & { action: (formData: FormData) => void }) {
+  const [pending, startTransition] = useTransition();
+  return (
+    <PendingContext value={pending}>
+      <form
+        {...props}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (pending) return;
+          const fd = new FormData(e.currentTarget);
+          startTransition(() => action(fd));
+        }}
+      >
+        {children}
+      </form>
+    </PendingContext>
+  );
+}
+
+/** Shows a server error until the person edits the field, then hides it. */
+function useFieldError(error?: string) {
+  const [prev, setPrev] = useState(error);
+  const [hidden, setHidden] = useState(false);
+  if (error !== prev) {
+    setPrev(error);
+    setHidden(false);
+  }
+  return [hidden ? undefined : error, () => setHidden(true)] as const;
+}
 
 export function Field({
   label,
@@ -13,6 +54,8 @@ export function Field({
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & { label: string; name: string; error?: string; hint?: string }) {
   const id = props.id ?? name;
+  const [shown, clear] = useFieldError(error);
+  error = shown;
   return (
     <div className={className}>
       <label htmlFor={id} className="label">{label}</label>
@@ -23,6 +66,10 @@ export function Field({
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
         {...props}
+        onChange={(e) => {
+          clear();
+          props.onChange?.(e);
+        }}
       />
       {error ? (
         <p id={`${id}-error`} className="mt-1.5 text-sm text-red-600">{error}</p>
@@ -51,6 +98,8 @@ export function SelectField({
   placeholder?: string;
 }) {
   const id = props.id ?? name;
+  const [shown, clear] = useFieldError(error);
+  error = shown;
   return (
     <div className={className}>
       <label htmlFor={id} className="label">{label}</label>
@@ -61,6 +110,10 @@ export function SelectField({
         style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356637f' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
         aria-invalid={error ? true : undefined}
         {...props}
+        onChange={(e) => {
+          clear();
+          props.onChange?.(e);
+        }}
       >
         {placeholder && <option value="">{placeholder}</option>}
         {options.map(([v, l]) => (
@@ -81,10 +134,12 @@ export function TextAreaField({
   ...props
 }: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; name: string; error?: string; hint?: string }) {
   const id = props.id ?? name;
+  const [shown, clear] = useFieldError(error);
+  error = shown;
   return (
     <div className={className}>
       <label htmlFor={id} className="label">{label}</label>
-      <textarea id={id} name={name} className={clsx("input min-h-24", error && "border-red-400")} aria-invalid={error ? true : undefined} {...props} />
+      <textarea id={id} name={name} className={clsx("input min-h-24", error && "border-red-400")} aria-invalid={error ? true : undefined} {...props} onChange={(e) => { clear(); props.onChange?.(e); }} />
       {error ? <p className="mt-1.5 text-sm text-red-600">{error}</p> : hint ? <p className="mt-1.5 text-xs text-muted">{hint}</p> : null}
     </div>
   );
@@ -99,7 +154,9 @@ export function SubmitButton({
   pendingText?: string;
   className?: string;
 }) {
-  const { pending } = useFormStatus();
+  const status = useFormStatus();
+  const ctx = use(PendingContext);
+  const pending = ctx ?? status.pending;
   return (
     <button type="submit" className={className} disabled={pending} aria-busy={pending}>
       {pending && <Loader2 size={16} className="animate-spin" aria-hidden />}

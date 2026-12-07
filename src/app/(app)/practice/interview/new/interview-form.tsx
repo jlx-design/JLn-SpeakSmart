@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { createInterviewSession } from "../../actions";
-import { Alert, Field, SelectField, SubmitButton } from "@/components/ui/form";
+import { ActionForm, Alert, Field, SelectField, SubmitButton } from "@/components/ui/form";
 import { DIFFICULTY, EXPERIENCE_LEVELS, INTERVIEW_TYPES } from "@/lib/options";
 
 const DURATIONS = [["10", "10 minutes"], ["15", "15 minutes"], ["20", "20 minutes"], ["30", "30 minutes"], ["45", "45 minutes"], ["60", "60 minutes"]] as const;
@@ -11,7 +11,7 @@ export function InterviewForm({ defaultLevel }: { defaultLevel: string }) {
   const [state, action] = useActionState(createInterviewSession, null);
   const fe = state?.fieldErrors ?? {};
   return (
-    <form action={action} className="card max-w-3xl space-y-5 p-6 sm:p-8" noValidate>
+    <ActionForm action={action} className="card max-w-3xl space-y-5 p-6 sm:p-8" noValidate>
       {state?.error && <Alert>{state.error}</Alert>}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label="Job title" name="job_title" placeholder="e.g. Graduate Data Analyst" required error={fe.job_title} />
@@ -35,6 +35,6 @@ export function InterviewForm({ defaultLevel }: { defaultLevel: string }) {
       <div className="flex justify-end border-t border-line pt-5">
         <SubmitButton className="btn-primary" pendingText="Creating session…">Create session</SubmitButton>
       </div>
-    </form>
+    </ActionForm>
   );
 }
