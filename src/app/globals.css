@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/* JLn SpeakSmart design tokens, derived from the logo:
+   deep navy tile, electric-blue play button, blue-to-teal swoosh. */
+@theme {
+  --color-navy-950: #030a2b;
+  --color-navy-900: #061545;
+  --color-navy-800: #0b1f5e;
+  --color-navy-700: #132b7a;
+  --color-navy-600: #1e3a96;
+
+  --color-brand-50: #eef4ff;
+  --color-brand-100: #dbe7ff;
+  --color-brand-200: #b8cfff;
+  --color-brand-300: #85adff;
+  --color-brand-400: #4d87ff;
+  --color-brand-500: #1f66ff;
+  --color-brand-600: #1450e6;
+  --color-brand-700: #1040b8;
+
+  --color-teal-50: #ecfdf8;
+  --color-teal-100: #cffaf0;
+  --color-teal-300: #6ff0d6;
+  --color-teal-400: #2fe0c3;
+  --color-teal-500: #14c4a8;
+  --color-teal-600: #0b9e88;
+  --color-teal-700: #0a7d6d;
+
+  --color-surface: #f6f8fc;
+  --color-line: #e3e8f2;
+  --color-ink: #0b1533;
+  --color-muted: #56637f;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(11 21 51 / 0.04), 0 8px 24px -12px rgb(11 21 51 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(11 21 51 / 0.05), 0 20px 40px -16px rgb(11 31 94 / 0.25);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background: #fff;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-150 disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-brand-500 text-white shadow-sm hover:bg-brand-600 active:bg-brand-700;
+}
+@utility btn-secondary {
+  @apply btn border border-line bg-white text-ink hover:border-brand-200 hover:bg-brand-50;
+}
+@utility btn-ghost {
+  @apply btn text-muted hover:bg-surface hover:text-ink;
+}
+@utility btn-on-dark {
+  @apply btn border border-white/20 bg-white/5 text-white hover:bg-white/10;
+}
+@utility btn-danger {
+  @apply btn bg-red-600 text-white hover:bg-red-700;
+}
+@utility card {
+  @apply rounded-[var(--radius-card)] border border-line bg-white shadow-[var(--shadow-card)];
+}
+@utility input {
+  @apply block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 transition focus:border-brand-400 focus:outline-none focus:ring-4 focus:ring-brand-100;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-ink;
+}
+@utility eyebrow {
+  @apply text-xs font-semibold uppercase tracking-[0.14em] text-brand-600;
+}
+@utility container-page {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+@utility text-gradient {
+  @apply bg-gradient-to-r from-brand-400 via-brand-300 to-teal-300 bg-clip-text text-transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fade-up {
+    animation: fade-up 0.6s ease-out both;
+  }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
