@@ -16,6 +16,8 @@ type ProviderInfo = {
   /** How speech is turned into text with this provider. */
   transcription: "audio_api" | "chat_audio";
   defaults: { evaluation: string; transcription: string; coach: string };
+  /** Tried in order when a model is overloaded, rate limited or unavailable. */
+  fallbacks: string[];
   /** Approximate prompt budget in characters for documents and transcripts. */
   promptBudget: number;
 };
@@ -27,6 +29,7 @@ export const PROVIDERS: Record<Provider, ProviderInfo> = {
     vision: true,
     transcription: "audio_api",
     defaults: { evaluation: "gpt-5.4-mini", transcription: "gpt-transcribe", coach: "gpt-5.4-mini" },
+    fallbacks: [],
     promptBudget: 60000,
   },
   gemini: {
@@ -35,7 +38,8 @@ export const PROVIDERS: Record<Provider, ProviderInfo> = {
     baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
     vision: true,
     transcription: "chat_audio",
-    defaults: { evaluation: "gemini-3.8-flash", transcription: "gemini-3.6-flash", coach: "gemini-3.5-flash-lite" },
+    defaults: { evaluation: "gemini-3.6-flash", transcription: "gemini-3.6-flash", coach: "gemini-3.5-flash-lite" },
+    fallbacks: ["gemini-3.6-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
     promptBudget: 60000,
   },
   groq: {
@@ -45,6 +49,7 @@ export const PROVIDERS: Record<Provider, ProviderInfo> = {
     vision: false,
     transcription: "audio_api",
     defaults: { evaluation: "openai/gpt-oss-120b", transcription: "whisper-large-v3-turbo", coach: "openai/gpt-oss-20b" },
+    fallbacks: ["openai/gpt-oss-20b"],
     promptBudget: 14000,
   },
 };
@@ -123,6 +128,7 @@ export function aiErrorMessage(err: unknown): string {
   if (err instanceof OpenAI.APIError) {
     if (err.status === 401 || err.status === 403) return "The AI service rejected the API key. An administrator needs to check it.";
     if (err.status === 429) return "The AI service's usage limit was reached. Please try again in a few minutes.";
+    if (err.status === 503 || err.status === 502) return "The AI service is busy right now. Please try again in a minute.";
     if (err.status === 413) return "This recording is too large for the AI service. Try a shorter take.";
     if (err.status === 400 || err.status === 404) return "The AI service could not process this request. An administrator may need to check the model settings.";
     return "The AI service is temporarily unavailable. Please try again.";
@@ -132,6 +138,27 @@ export function aiErrorMessage(err: unknown): string {
 }
 
 type ContentPart = OpenAI.Chat.Completions.ChatCompletionContentPart;
+
+const RETRYABLE = new Set([404, 429, 500, 502, 503, 504]);
+
+/**
+ * Runs a call with the chosen model, then with the provider's fallback models
+ * if the model is overloaded (503), rate limited (429) or unavailable (404).
+ * Free tiers have per-model limits, so another model often still has capacity.
+ */
+async function withFallback<T>(provider: Provider, model: string, call: (model: string) => Promise<T>): Promise<T> {
+  const models = [model, ...PROVIDERS[provider].fallbacks.filter((m) => m !== model)];
+  let lastError: unknown;
+  for (const m of models) {
+    try {
+      return await call(m);
+    } catch (err) {
+      lastError = err;
+      if (!(err instanceof OpenAI.APIError) || !RETRYABLE.has(err.status ?? 0)) throw err;
+    }
+  }
+  throw lastError;
+}
 
 /** Output limit parameter: OpenAI reasoning models need max_completion_tokens, others accept max_tokens. */
 function limit(provider: Provider, tokens: number) {
@@ -151,6 +178,18 @@ function stripFences(text: string) {
 
 /** Chat completion that must return JSON matching a schema. */
 export async function chatJson<T>(opts: {
+  provider: Provider;
+  model: string;
+  system: string;
+  user: string | ContentPart[];
+  schemaName: string;
+  schema: Record<string, unknown>;
+  maxTokens?: number;
+}): Promise<T> {
+  return withFallback(opts.provider, opts.model, (model) => chatJsonOnce<T>({ ...opts, model }));
+}
+
+async function chatJsonOnce<T>(opts: {
   provider: Provider;
   model: string;
   system: string;
@@ -195,12 +234,12 @@ export async function chatJson<T>(opts: {
 
 /** Plain chat completion for the coach. */
 export async function chatText(opts: { provider: Provider; model: string; system: string; messages: { role: "user" | "assistant"; content: string }[]; maxTokens?: number }) {
-  const res = await clientFor(opts.provider).chat.completions.create({
-    model: opts.model,
+  const res = await withFallback(opts.provider, opts.model, (model) => clientFor(opts.provider).chat.completions.create({
+    model,
     messages: [{ role: "system", content: opts.system }, ...opts.messages],
     ...limit(opts.provider, opts.maxTokens ?? 2500),
     ...tuning(opts.provider, opts.model, 0.5),
-  });
+  }));
   return res.choices[0]?.message?.content?.trim() ?? "";
 }
 
@@ -220,8 +259,8 @@ export async function transcribe(provider: Provider, model: string, bytes: Uint8
 
   if (PROVIDERS[provider].transcription === "chat_audio") {
     const format = mime.includes("wav") ? "wav" : "mp3";
-    const res = await client.chat.completions.create({
-      model,
+    const res = await withFallback(provider, model, (m) => client.chat.completions.create({
+      model: m,
       messages: [
         {
           role: "system",
@@ -238,7 +277,7 @@ export async function transcribe(provider: Provider, model: string, bytes: Uint8
       ],
       ...limit(provider, 16000),
       ...tuning(provider, model, 0),
-    });
+    }));
     return { text: res.choices[0]?.message?.content?.trim() ?? "", language: lang ?? null, segments: null, duration: null };
   }
 
