@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { persistSessionCookie } from "@/lib/auth/persist";
 import { z } from "zod";
 import { auth, emailOtp } from "@/lib/auth/server";
 import { rateLimit } from "@/lib/dal";
@@ -67,11 +68,12 @@ export async function signInAction(_: FormState, formData: FormData): Promise<Fo
   if (limited) return { error: limited };
 
   const { email, password } = parsed.data;
-  const { error } = await auth.signIn.email({ email, password });
+  const { error } = await auth.signIn.email({ email, password, rememberMe: true });
   if (error) {
     if (isUnverified(error)) redirect(`/verify-email?email=${encodeURIComponent(email)}&sent=1`);
     return { error: friendly(error, "We couldn't log you in. Please try again."), email };
   }
+  await persistSessionCookie();
   const next = String(formData.get("next") ?? "");
   redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
 }
@@ -86,7 +88,10 @@ export async function verifyEmailAction(_: FormState, formData: FormData): Promi
 
   const { data, error } = await emailOtp.verifyEmail({ email: email.data, otp: otp.data });
   if (error) return { error: friendly(error, "That code didn't work. Please try again."), email: email.data };
-  if (data?.token) redirect("/onboarding");
+  if (data?.token) {
+    await persistSessionCookie();
+    redirect("/onboarding");
+  }
   redirect(`/login?verified=1&email=${encodeURIComponent(email.data)}`);
 }
 
