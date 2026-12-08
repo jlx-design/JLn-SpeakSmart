@@ -1,4 +1,4 @@
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/lib/auth/server";
 
 const SESSION_COOKIE = "__Secure-neon-auth.session_token";
@@ -8,6 +8,12 @@ const guard = auth.middleware({ loginUrl: "/login" });
 // Optimistic guard: unauthenticated visitors to app routes are sent to /login.
 // Every page and action also verifies the session server-side (src/lib/dal.ts).
 export default async function proxy(request: NextRequest) {
+  // Signed-in people opening the app (or the home-screen icon) go straight to their dashboard.
+  if (request.nextUrl.pathname === "/") {
+    return request.cookies.get(SESSION_COOKIE)?.value
+      ? NextResponse.redirect(new URL("/dashboard", request.url))
+      : NextResponse.next();
+  }
   const response = await guard(request);
   // Keep the sign-in cookie persistent and sliding, so closing the app (or the
   // home-screen app on a phone) doesn't sign the person out.
@@ -25,6 +31,7 @@ export default async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/",
     "/dashboard/:path*",
     "/onboarding/:path*",
     "/practice/:path*",
